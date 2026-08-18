@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Monitoring | NLP-Based Sentiment Analysis</title>
+    <meta name="description" content="Academic research web application for mental health sentiment analysis using NLP and machine learning.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. Hero / Header Section -->
+        <header class="hero-section">
+            <div class="hero-content">
+                <div class="hero-badge">Academic Major Project</div>
+                <h1 class="hero-title">Mental Health Monitoring</h1>
+                <p class="hero-subtitle">NLP-Based Sentiment Analysis</p>
+                <p class="hero-description">
+                    Analyze patterns in written text using Natural Language Processing and Machine Learning.
+                </p>
+                
+                <div class="hero-actions">
+                    <button id="btn-start-analysis" class="btn btn-hero">
+                        Start Analysis &darr;
+                    </button>
+                </div>
+
+                <!-- Tech Quick Pills -->
+                <div class="tech-pills">
+                    <span class="tech-pill">NLP</span>
+                    <span class="tech-pill">TF-IDF</span>
+                    <span class="tech-pill">Machine Learning</span>
+                    <span class="tech-pill">FastAPI</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            
+            <!-- 2. Text Analysis Input Section -->
+            <section id="analysis-section" class="card-section">
+                <div class="section-header">
+                    <h2>How are you feeling today?</h2>
+                    <p class="section-desc">Write your thoughts or feelings below for NLP feature extraction and machine learning classification.</p>
+                </div>
+
+                <!-- Alert Banner -->
+                <div id="alert-banner" class="alert-banner hidden" role="alert">
+                    <span class="alert-icon">⚠️</span>
+                    <span id="alert-message" class="alert-message">Please enter a statement before analyzing.</span>
+                </div>
+
+                <!-- Form Controls -->
+                <div class="input-container">
+                    <label for="text-input" class="sr-only">How are you feeling today?</label>
+                    <div class="textarea-wrapper">
+                        <textarea 
+                            id="text-input" 
+                            placeholder="Write about how you are feeling or what has been on your mind..." 
+                            maxlength="2000" 
+                            rows="6"
+                        ></textarea>
+                        <div class="char-counter">
+                            <span id="current-count">0</span> / 2000
+                        </div>
+                    </div>
+
+                    <!-- Example Statements -->
+                    <div class="examples-wrapper">
+                        <span class="examples-label">Example statements (click to populate):</span>
+                        <div class="example-pills">
+                            <button type="button" class="pill-btn" data-text="I am feeling happy and positive today.">
+                                😊 Happy & Positive
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I have been feeling very stressed because of my exams.">
+                                📚 Exam Stress
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I feel worried and anxious about many things lately.">
+                                😟 Anxious & Worried
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I have been feeling very low recently.">
+                                🌧️ Low & Empty
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I feel overwhelmed with everything happening around me.">
+                                🌊 Overwhelmed
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I have been having trouble concentrating lately.">
+                                🧠 Concentration Issues
+                            </button>
+                            <button type="button" class="pill-btn" data-text="I feel positive and hopeful about my future.">
+                                🌟 Positive & Hopeful
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="action-bar">
+                        <button id="btn-analyze" class="btn btn-primary">
+                            <span class="btn-text">Analyze My Text</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                        <button id="btn-clear" class="btn btn-secondary">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State Indicator -->
+            <section id="loading-state" class="loading-state hidden">
+                <div class="loader"></div>
+                <p class="loading-text">Analyzing your text using NLP model...</p>
+            </section>
+
+            <!-- 3. Result Display Section -->
+            <section id="result-section" class="card-section hidden" aria-live="polite">
+                <div class="result-header">
+                    <h2>Analysis Result</h2>
+                    <span class="result-subtitle">Trained Machine Learning Model Output</span>
+                </div>
+
+                <div class="result-card">
+                    <!-- Classification & Confidence Summary -->
+                    <div class="classification-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Detected Category</span>
+                            <div id="category-badge" class="category-badge">
+                                --
+                            </div>
+                        </div>
+
+                        <div id="confidence-box" class="summary-item">
+                            <span class="summary-label">Model Confidence</span>
+                            <div id="confidence-value" class="confidence-display">
+                                0.00%
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div class="explanation-box">
+                        <p class="explanation-text">
+                            The machine learning model classified the provided text as <strong id="detected-category-text">--</strong> based on patterns learned from the training dataset.
+                        </p>
+                    </div>
+
+                    <!-- Probabilities Breakdown List -->
+                    <div id="probabilities-section" class="probabilities-section">
+                        <h3>Probability Distribution Across All Categories</h3>
+                        <div id="probabilities-list" class="probabilities-list">
+                            <!-- Dynamic probability bars -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety & Educational Notice -->
+                <div class="safety-notice">
+                    <div class="notice-header">
+                        <span class="notice-icon">🛡️</span>
+                        <h3>Important Notice</h3>
+                    </div>
+                    <p class="notice-body">
+                        This application is designed for educational and research purposes. It analyzes patterns in written text using a machine learning model and does not provide a medical diagnosis.
+                    </p>
+                    <p class="notice-body mt-2">
+                        The predicted category represents the model's classification of the submitted text and should not be interpreted as a clinical assessment.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 4. Session Analysis History -->
+            <section id="history-section" class="card-section">
+                <div class="section-title-bar">
+                    <div>
+                        <h2>Recent Analyses</h2>
+                        <p class="section-desc">View predictions generated during your current browser session.</p>
+                    </div>
+                    <button id="btn-clear-history" class="btn btn-sm btn-outline">
+                        Clear History
+                    </button>
+                </div>
+
+                <div id="history-list" class="history-list">
+                    <div class="empty-history">
+                        <p>No analyses performed in this session yet. Submit a text statement above to start recording history.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Session Analysis Statistics -->
+            <section id="stats-section" class="card-section">
+                <div class="section-header">
+                    <h2>Session Statistics</h2>
+                    <p class="section-desc">Summary metrics computed from your current session's analyses.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Analyses</span>
+                        <span id="stat-total" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Most Frequent Category</span>
+                        <span id="stat-mode" class="stat-value">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Average Confidence</span>
+                        <span id="stat-avg-conf" class="stat-value">—</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. NLP & Machine Learning Pipeline Section -->
+            <section id="pipeline-section" class="card-section">
+                <div class="section-header">
+                    <h2>How It Works</h2>
+                    <p class="section-desc">Overview of the Natural Language Processing and Machine Learning pipeline.</p>
+                </div>
+
+                <!-- Visual Flowchart -->
+                <div class="pipeline-flow">
+                    <div class="flow-step"><span class="step-num">1</span> User Text</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">2</span> Text Cleaning</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">3</span> Tokenization</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">4</span> Stopword Removal</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">5</span> Lemmatization</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">6</span> TF-IDF Vectorization</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step"><span class="step-num">7</span> Logistic Regression</div>
+                    <div class="flow-arrow">&rarr;</div>
+                    <div class="flow-step step-result"><span class="step-num">8</span> Prediction</div>
+                </div>
+
+                <!-- Pipeline Descriptions -->
+                <div class="pipeline-grid">
+                    <div class="pipeline-card">
+                        <h4>1. Text Cleaning</h4>
+                        <p>Removes URLs, user mentions (@user), hashtags (#tag), numbers, punctuation, and converts contractions and text to lowercase.</p>
+                    </div>
+                    <div class="pipeline-card">
+                        <h4>2. Tokenization & Stopword Removal</h4>
+                        <p>Splits cleaned text into individual word tokens via NLTK and filters out common non-informative English stop words (e.g. "the", "is", "at").</p>
+                    </div>
+                    <div class="pipeline-card">
+                        <h4>3. Lemmatization</h4>
+                        <p>Reduces words to their canonical dictionary base form using NLTK's WordNet Lemmatizer (e.g., "running" &rarr; "run", "feeling" &rarr; "feel").</p>
+                    </div>
+                    <div class="pipeline-card">
+                        <h4>4. TF-IDF Vectorization</h4>
+                        <p>Transforms processed text tokens into a 30,000-dimensional numerical feature vector using Term Frequency-Inverse Document Frequency weighting.</p>
+                    </div>
+                    <div class="pipeline-card">
+                        <h4>5. Logistic Regression Classification</h4>
+                        <p>Applies the trained multi-class Logistic Regression estimator to compute linear decision function scores and predict sentiment probability distributions.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Technology Stack Section -->
+            <section id="tech-section" class="card-section">
+                <div class="section-header">
+                    <h2>Technology Stack</h2>
+                    <p class="section-desc">Core libraries, frameworks, and technologies powering the application.</p>
+                </div>
+
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <span class="tech-icon">🐍</span>
+                        <h4>Python</h4>
+                        <p>Core backend environment</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">🐼</span>
+                        <h4>Pandas</h4>
+                        <p>Data manipulation & preprocessing</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">🔤</span>
+                        <h4>NLTK</h4>
+                        <p>Natural Language Toolkit</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">🤖</span>
+                        <h4>Scikit-learn</h4>
+                        <p>Machine learning estimators</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">📊</span>
+                        <h4>TF-IDF</h4>
+                        <p>Numerical text feature extraction</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">📈</span>
+                        <h4>Logistic Regression</h4>
+                        <p>Multi-class classification model</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">⚡</span>
+                        <h4>FastAPI</h4>
+                        <p>High-performance REST API</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">🎨</span>
+                        <h4>HTML5 & CSS3</h4>
+                        <p>Responsive user interface</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-icon">📜</span>
+                        <h4>JavaScript</h4>
+                        <p>Dynamic frontend logic</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. About The Project Section -->
+            <section id="about-section" class="card-section">
+                <div class="section-header">
+                    <h2>About This Project</h2>
+                    <p class="section-desc">Academic background, objectives, and research focus.</p>
+                </div>
+
+                <div class="about-content">
+                    <p>
+                        This academic major project demonstrates the practical application of Natural Language Processing (NLP) and supervised Machine Learning techniques for classifying mental-health-related textual statements into distinct sentiment categories.
+                    </p>
+                    <p>
+                        By combining standardized NLP text preprocessing (tokenization, stopword removal, lemmatization), TF-IDF feature vectorization, and a trained Logistic Regression model, the system evaluates textual patterns to assist in research, educational demonstrations, and sentiment monitoring.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Academic Project &bull; Sentiment Analysis for Mental Health Monitoring Using NLP and ML</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
